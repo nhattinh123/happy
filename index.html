@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>QR Tình Yêu 💖</title>
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      overflow: hidden;
+    }
+    .container {
+      text-align: center;
+      background: #fff;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      max-width: 400px;
+      width: 100%;
+      position: relative;
+      z-index: 2;
+    }
+    h1 {
+      color: #ff4b6e;
+      margin-bottom: 15px;
+    }
+    input {
+      padding: 10px;
+      width: 80%;
+      border: 2px solid #ff4b6e;
+      border-radius: 10px;
+      margin-bottom: 15px;
+      outline: none;
+      text-align: center;
+    }
+    button {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 10px;
+      background: #ff4b6e;
+      color: #fff;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    #qrcode {
+      margin-top: 20px;
+      display: flex;
+      justify-content: center;
+    }
+    .error {
+      color: red;
+      margin-top: 10px;
+    }
+    /* Tim rơi */
+    .heart {
+      position: fixed;
+      top: -20px;
+      font-size: 24px;
+      color: red;
+      animation: fall 4s linear forwards;
+      z-index: 1;
+      pointer-events: none;
+    }
+    @keyframes fall {
+      to {
+        transform: translateY(110vh);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🔒 Nhập mật khẩu để xem QR 💖</h1>
+    <input type="password" id="password" placeholder="Nhập mật khẩu...">
+    <br>
+    <button onclick="checkPassword()">Xác nhận</button>
+    <p class="error" id="errorMsg"></p>
+    <div id="qrcode"></div>
+  </div>
+
+  <!-- Thư viện QR -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs/qrcode.min.js"></script>
+  <script>
+    let heartInterval;
+
+    function checkPassword() {
+      const pass = document.getElementById("password").value;
+      const errorMsg = document.getElementById("errorMsg");
+      const qrcodeDiv = document.getElementById("qrcode");
+      qrcodeDiv.innerHTML = ""; // reset
+
+      if(pass === "04082003") {
+        errorMsg.textContent = "";
+
+        // Hiện QR
+        new QRCode(qrcodeDiv, {
+          text: "http://192.168.1.5:5500/love.html", // 👉 thay bằng IP LAN của bạn
+          width: 200,
+          height: 200,
+          colorDark : "#ff4b6e",
+          colorLight : "#ffffff",
+          correctLevel : QRCode.CorrectLevel.H
+        });
+
+        // Nếu chưa chạy thì cho tim rơi liên tục
+        if(!heartInterval){
+          heartInterval = setInterval(() => {
+            createHeart();
+          }, 300); // mỗi 300ms có 1 tim rơi
+        }
+      } else {
+        errorMsg.textContent = "❌ Sai mật khẩu rồi!";
+      }
+    }
+
+    function createHeart() {
+      const heart = document.createElement("div");
+      heart.classList.add("heart");
+      heart.innerText = "❤️";
+      heart.style.left = Math.random() * window.innerWidth + "px";
+      heart.style.fontSize = (16 + Math.random() * 24) + "px";
+      document.body.appendChild(heart);
+
+      setTimeout(() => {
+        heart.remove();
+      }, 4000); // xóa sau khi rơi xong
+    }
+  </script>
+</body>
+</html>
